@@ -1,0 +1,9 @@
+{
+  "name": "brewcue",
+  "private": true,
+  "type": "module",
+  "description": "Hands-free recipe coach for baristas on Rokid Glasses (AIUI agent). The importable AIUI project is in agent/.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
