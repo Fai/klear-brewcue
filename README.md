@@ -35,6 +35,7 @@ npm test             # recipe and order logic
 npm run check        # official static checks: app.json, pages, JS syntax, permissions, page schema
 npm run preview      # local preview server at 480 × 352 with Enter / Up / Down / Back buttons
 npm run screens      # PNG of every state into docs/screens (needs `pip install playwright` and Chrome)
+python3 tools/stickers/make_stickers.py   # docs/test-stickers.pdf + expected readings (needs reportlab)
 ```
 
 The web runtime has the page renderer, layout and key input but no camera, model or speech, so the sticker flow there goes "No photo from the camera" → **Down** → labeled sample sticker. Everything after the sticker is read (confirm, steps, back, done, next order) behaves as on the glasses.
@@ -78,7 +79,7 @@ Without a cable: Studio **Device Debug → Package and Save**, then in the Hi Ro
 
 | Check | Result |
 |---|---|
-| Recipe and order unit tests (`npm test`) | PASS, 9 tests |
+| Recipe, order and test-sticker unit tests (`npm test`) | PASS, 10 tests |
 | Official static checks (`npm run check`, AIX CLI 0.13.0) | PASS, 0 diagnostics |
 | Every state rendered in the Ink web runtime 0.21.1 (`npm run screens`) | PASS: sticker (via sample), spoken order, long drink name, off-menu order |
 | AIUI Studio simulator | Not run yet |

@@ -223,6 +223,7 @@ export default {
         this._fail(result.reason, 'Tap or nod: try again, or say the order');
         return;
       }
+      console.log('[BrewCue] order', JSON.stringify(result.order));
       this._confirm(result.order, 'ORDER', false);
     } catch (error) {
       if (op !== this._op) return;

@@ -1,0 +1,151 @@
+[
+  {
+    "id": "T1",
+    "printed": [
+      "LG ICED LATTE",
+      "OAT MILK",
+      "+1 SHOT",
+      "2 VANILLA"
+    ],
+    "expected": {
+      "drink": "latte",
+      "size": "large",
+      "temperature": "iced",
+      "milk": "oat",
+      "extraShots": 1,
+      "syrups": [
+        {
+          "flavor": "vanilla",
+          "pumps": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "T2",
+    "printed": [
+      "MED CAPPUCCINO",
+      "OAT MILK",
+      "EXTRA SHOT",
+      "2 HAZELNUT"
+    ],
+    "expected": {
+      "drink": "cappuccino",
+      "size": "medium",
+      "temperature": "hot",
+      "milk": "oat",
+      "extraShots": 1,
+      "syrups": [
+        {
+          "flavor": "hazelnut",
+          "pumps": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "T3",
+    "printed": [
+      "SM FLAT WHITE",
+      "DECAF"
+    ],
+    "expected": {
+      "drink": "flat-white",
+      "size": "small",
+      "temperature": "hot",
+      "decaf": true
+    }
+  },
+  {
+    "id": "T4",
+    "printed": [
+      "LG ICED CARAMEL MACCHIATO",
+      "ALMOND MILK",
+      "DECAF"
+    ],
+    "expected": {
+      "drink": "caramel-macchiato",
+      "size": "large",
+      "temperature": "iced",
+      "milk": "almond",
+      "decaf": true
+    }
+  },
+  {
+    "id": "T5",
+    "printed": [
+      "MED MOCHA",
+      "WHOLE MILK"
+    ],
+    "expected": {
+      "drink": "mocha",
+      "size": "medium",
+      "temperature": "hot",
+      "milk": "whole"
+    }
+  },
+  {
+    "id": "T6",
+    "printed": [
+      "LG ICED AMERICANO",
+      "2 CLASSIC"
+    ],
+    "expected": {
+      "drink": "americano",
+      "size": "large",
+      "temperature": "iced",
+      "syrups": [
+        {
+          "flavor": "classic",
+          "pumps": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "T7",
+    "printed": [
+      "Medium iced matcha latte",
+      "oat milk"
+    ],
+    "expected": {
+      "drink": "matcha-latte",
+      "size": "medium",
+      "temperature": "iced",
+      "milk": "oat"
+    }
+  },
+  {
+    "id": "T8",
+    "printed": [
+      "Small chai latte",
+      "soy milk"
+    ],
+    "expected": {
+      "drink": "chai-latte",
+      "size": "small",
+      "temperature": "hot",
+      "milk": "soy"
+    }
+  },
+  {
+    "id": "T9",
+    "printed": [
+      "LG COLD BREW",
+      "SPLASH OAT"
+    ],
+    "expected": {
+      "drink": "cold-brew",
+      "size": "large",
+      "temperature": "iced",
+      "milk": "oat"
+    }
+  },
+  {
+    "id": "T10",
+    "printed": [
+      "MED ESPRESSO TONIC"
+    ],
+    "expected": null
+  }
+]

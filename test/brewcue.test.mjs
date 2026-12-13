@@ -80,3 +80,18 @@ test('photo bytes become a Data URL with the real MIME type', () => {
   assert.ok(url.startsWith('data:image/webp;base64,QUFB'));
   assert.equal(Buffer.from(url.split(',')[1], 'base64').length, 200000);
 });
+
+test('every test sticker is on the menu except T10', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const stickers = JSON.parse(await readFile(new URL('./fixtures/test-stickers.json', import.meta.url), 'utf8'));
+  assert.equal(stickers.length, 10);
+  for (const sticker of stickers) {
+    if (sticker.expected === null) {
+      assert.equal(normalizeOrder({ drink: sticker.printed[0].replace(/^(SM|MED|LG)\s+/, '') }).ok, false, sticker.id);
+      continue;
+    }
+    const { ok, order, reason } = normalizeOrder(sticker.expected);
+    assert.ok(ok, `${sticker.id}: ${reason}`);
+    assert.ok(buildSteps(order).length >= 2, sticker.id);
+  }
+});
