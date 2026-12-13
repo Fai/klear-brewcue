@@ -58,7 +58,12 @@ export function normalizeOrder(raw) {
   const extraShots = clamp(toInt(raw.extraShots, 0), 0, MAX_EXTRA_SHOTS);
   const decaf = raw.decaf === true || String(raw.decaf).toLowerCase() === 'true';
 
-  const syrups = (Array.isArray(raw.syrups) ? raw.syrups : [])
+  // Page data can arrive with nested values serialized as JSON text (seen in the Ink web runtime).
+  let syrupList = raw.syrups;
+  if (typeof syrupList === 'string') {
+    try { syrupList = JSON.parse(syrupList); } catch { syrupList = []; }
+  }
+  const syrups = (Array.isArray(syrupList) ? syrupList : [])
     .map((s) => ({
       flavor: String(s?.flavor ?? '').trim().toLowerCase().slice(0, 20),
       pumps: clamp(toInt(s?.pumps, 0), 0, MAX_PUMPS),

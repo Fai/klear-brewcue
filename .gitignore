@@ -2,3 +2,7 @@ node_modules/
 *.aix
 .DS_Store
 .aiui-evidence/
+agent/.aix/
+tools/screens/files.json
+__pycache__/
+docs/screens/console.log

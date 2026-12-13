@@ -2,72 +2,85 @@
 
 A hands-free recipe coach for baristas on Rokid Glasses, built as an AIUI agent for the Rokid Glasses Hackathon (CES 2027). The barista looks at the order sticker on the cup, BrewCue reads it with the camera and the built-in vision model, and the display walks through the drink one step at a time. Temple taps and nods move forward, and each step is read aloud.
 
+| Confirm | Step | Done |
+|---|---|---|
+| ![Confirm screen](docs/screens/spoken-00.png) | ![Step screen](docs/screens/spoken-02-Enter.png) | ![Done screen](docs/screens/sticker-09-Enter.png) |
+
+Screens captured from the Ink web runtime at the glasses' 480 × 352 page size (`npm run screens`).
+
 ## Layout
 
 ```text
-brewcue/
-├── agent/                 ← AIUI project: import THIS folder into AIUI Studio
-│   ├── AGENTS.md          agent identity and how spoken orders reach the page
-│   ├── app.json           one page, CAMERA permission
+klear-brewcue/
+├── agent/                   ← AIUI project: import THIS folder into AIUI Studio
+│   ├── AGENTS.md            agent identity and how spoken orders reach the page
+│   ├── app.json             one page, CAMERA permission
 │   ├── app.js
-│   ├── lib/recipes.js     recipe table and step builder (edit quantities here)
-│   ├── lib/order.js       model prompt, order validation, photo → Data URL
+│   ├── lib/recipes.js       recipe table and step builder (edit quantities here)
+│   ├── lib/order.js         model prompt, order validation, photo → Data URL
 │   └── pages/index/index.ink   states, input, layout
-├── test/brewcue.test.mjs  Node tests for the recipe and order logic
+├── test/brewcue.test.mjs    Node tests for the recipe and order logic
+├── tools/screens/           screenshot every state in the Ink web runtime
+├── docs/                    device test plan, test stickers, captured screens
 └── package.json
 ```
 
 Tests and tooling stay outside `agent/` so Studio imports only the agent.
 
-## Run the tests
+## Work without the glasses
 
 ```bash
-npm test
+npm install          # AIX CLI 0.13.0 and the Ink web runtime 0.21.1, pinned
+npm test             # recipe and order logic
+npm run check        # official static checks: app.json, pages, JS syntax, permissions, page schema
+npm run preview      # local preview server at 480 × 352 with Enter / Up / Down / Back buttons
+npm run screens      # PNG of every state into docs/screens (needs `pip install playwright` and Chrome)
+python3 tools/stickers/make_stickers.py   # docs/test-stickers.pdf + expected readings (needs reportlab)
 ```
+
+The web runtime has the page renderer, layout and key input but no camera, model or speech, so the sticker flow there goes "No photo from the camera" → **Down** → labeled sample sticker. Everything after the sticker is read (confirm, steps, back, done, next order) behaves as on the glasses.
 
 ## Try it in AIUI Studio
 
 1. Open [AIUI Studio Global](https://aiui-global.rokid.com/) and sign in.
 2. Local import: select the `agent` folder. GitHub import: repository `https://github.com/Fai/klear-brewcue`, branch `main`, project directory `agent`.
-3. **Simulator → Preview**. The simulator has no camera, so BrewCue shows a labeled sample sticker (large iced latte, oat milk, extra shot, 2 vanilla). Click the hint line or use the temple control to step through.
+3. **Simulator → Preview**. If the simulator cannot take a photo, press **Down** on the "No photo from the camera" screen to use the labeled sample sticker (large iced latte, oat milk, extra shot, 2 vanilla).
 
 ## Run it on the glasses
 
 With a development cable (Node.js 20+, ADB):
 
 ```bash
-npm install -g @yodaos-pkg/aix-cli
-adb devices
-aix device                      # also shows the glasses' runtime version
-aix install ./agent
-aix launch-page ./agent pages/index/index
+npx aix device                  # also shows the glasses' runtime version
+npx aix install ./agent
+npx aix launch-page ./agent pages/index/index
 ```
 
-Without a cable: Studio **Device Debug → Package and Save**, then in the Hi Rokid app **Settings → Developer Options → AIUI → Update glasses resource**, then say "Hi Rokid, open BrewCue".
+Without a cable: Studio **Device Debug → Package and Save**, then in the Hi Rokid app **Settings → Developer Options → AIUI → Update glasses resource**, then say "Hi Rokid, open BrewCue". The first session on the glasses follows [docs/device-test.md](docs/device-test.md).
 
 ## How it works
 
-| State | What the barista sees | Tap or nod | Up key | Head shake |
-|---|---|---|---|---|
-| Ready | "Look at the cup sticker" | Take the photo | — | — |
-| Reading | "Reading the order…" | — | — | — |
-| Confirm | Drink and changes, spoken once | Start the steps | Retake | Retake |
-| Step | One step, counter, progress bar | Next step (last one finishes) | Previous step | Repeat the step aloud |
-| Done | Drink and total time | Next order | — | — |
-| Try again | Short reason | Retake the photo | — | — |
+| State | What the barista sees | Tap or nod | Up key | Down key | Head shake |
+|---|---|---|---|---|---|
+| Ready | "Look at the cup sticker" | Take the photo | — | — | — |
+| Reading | "Reading the order…" | — | — | — | — |
+| Confirm | Drink and changes, spoken once | Start the steps | Retake | — | Retake |
+| Step | One step, counter, progress bar | Next step (last one finishes) | Previous step | Next step | Repeat the step aloud |
+| Done | Drink and total time | Next order | — | — | — |
+| Try again | Short reason | Retake the photo | — | Sample sticker (after a camera failure only) | — |
 
 - Every step is read aloud by default (`voiceOn: true` in the page data, voice `English_radiant_girl`).
 - The model only reads the sticker into JSON; the steps always come from `lib/recipes.js`.
 - No photo means no model call. A late result after a retry is ignored.
-- A spoken order ("Hi Rokid, open BrewCue, large iced oat latte with an extra shot") arrives as structured fields and skips the camera.
+- A spoken order ("Hi Rokid, open BrewCue, large iced oat latte with an extra shot") arrives as structured page data and skips the camera. It is applied in `onReady`, because in the web runtime a `setData` during `onLoad` updated only part of the screen.
+- The console logs `[BrewCue]` lines for the photo (MIME type, bytes), model latency and failures; read them with the device log during testing.
 
 ## Verification status
 
 | Check | Result |
 |---|---|
-| Recipe and order unit tests (`npm test`) | PASS, 8 tests |
-| Structural validation, `validate_aiui_project.py --strict --target-version 0.19.0` (BreezeLife/rokid-aiui-agent-skill) | PASS, no diagnostics |
+| Recipe, order and test-sticker unit tests (`npm test`) | PASS, 10 tests |
+| Official static checks (`npm run check`, AIX CLI 0.13.0) | PASS, 0 diagnostics |
+| Every state rendered in the Ink web runtime 0.21.1 (`npm run screens`) | PASS: sticker (via sample), spoken order, long drink name, off-menu order |
 | AIUI Studio simulator | Not run yet |
-| On the glasses: camera, model, temple/nod input, speech | Not run yet |
-
-To check on the device: the real key sequence for one temple touch (Enter, GlobalHook or both), photo MIME type and size, model latency, and readability over bright and dark backgrounds.
+| On the glasses: camera, model, temple/nod input, speech | Not run yet; see [docs/device-test.md](docs/device-test.md) |

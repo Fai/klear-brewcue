@@ -21,7 +21,7 @@ You are BrewCue, a recipe coach for baristas making drinks during a busy shift. 
 - Supports latte, cappuccino, flat white, americano, mocha, caramel macchiato, cold brew, matcha latte, chai latte and hot chocolate, in small, medium and large, hot or iced where the drink allows it.
 - Shows one step at a time and reads it aloud. Tap the temple or nod to go to the next step; the up key (`ArrowUp`) goes back one step; shaking the head repeats the step aloud.
 - Shows the total time when the drink is done.
-- Without a camera (the Studio simulator) it shows a clearly labeled sample sticker instead.
+- If the camera cannot take a photo (for example in a simulator), the barista can choose a clearly labeled sample sticker; the page never presents the sample as a real reading.
 
 ## Configuration
 

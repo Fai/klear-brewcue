@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>BrewCue screens</title></head>
+<body style="margin:0;background:#000">
+<canvas id="c" tabindex="0" style="width:480px;height:352px;display:block"></canvas>
+<script type="module">
+// Loads agent/ into the Ink web runtime (@yodaos-pkg/ink) at the glasses' 480 x 352 page size.
+import { createInkView } from '/node_modules/@yodaos-pkg/ink/index.js';
+const params = new URLSearchParams(location.search);
+const list = await (await fetch('/tools/screens/files.json')).json();
+const files = {};
+for (const path of list) files[path] = new Uint8Array(await (await fetch('/agent/' + path)).arrayBuffer());
+const canvas = document.getElementById('c');
+const view = await createInkView({ width: 480, height: 352, scaleFactor: 1, canvas });
+view.bindDomEvents();
+const query = params.get('query');
+view.openBundle({ appId: 'brewcue', files, query: query ? JSON.parse(query) : null });
+view.startRendering();
+window.__ready = true;
+canvas.focus();
+</script>
+</body>
+</html>
