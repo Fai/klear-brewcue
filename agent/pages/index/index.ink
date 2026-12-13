@@ -47,7 +47,11 @@ const READY = {
   hint: 'Tap or nod: read sticker',
   dots: [],
   sample: false,
+  titleCls: 'title',
 };
+
+// Ink text wraps mid-word, so long titles drop to a smaller size instead of breaking.
+const LONG_TITLE_CHARS = 20;
 
 function spoken(text) {
   return String(text).replace(/ · /g, ', ').replace(/\+/g, 'plus ');
@@ -81,15 +85,19 @@ export default {
     this._lastPressAt = 0;
     this._visible = true;
     if (typeof this.enableWorldAwareness === 'function') this.enableWorldAwareness();
-
     // An order spoken to the assistant ("Hi Rokid, open BrewCue, large iced latte…") arrives here.
-    if (query && typeof query === 'object' && query.drink) {
-      const result = normalizeOrder(query);
-      if (result.ok) {
-        this._confirm(result.order, 'SPOKEN ORDER', false);
-      } else {
-        this._fail(result.reason, 'Tap or nod: read sticker instead');
-      }
+    // It is applied in onReady: in the web preview, a setData during onLoad updated only part of the screen.
+    this._spokenOrder = query && typeof query === 'object' && query.drink ? query : null;
+  },
+
+  onReady() {
+    if (!this._spokenOrder) return;
+    const result = normalizeOrder(this._spokenOrder);
+    this._spokenOrder = null;
+    if (result.ok) {
+      this._confirm(result.order, 'SPOKEN ORDER', false);
+    } else {
+      this._fail(result.reason, 'Tap or nod: read sticker instead');
     }
   },
 
@@ -108,6 +116,9 @@ export default {
     } else if (code === 'ArrowDown' && phase === 'step') {
       if (typeof event.preventDefault === 'function') event.preventDefault();
       this._press(this._primary);
+    } else if (code === 'ArrowDown' && phase === 'error' && this._canUseSample) {
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      this._press(this._useSample);
     } else if (code === 'ArrowUp' && (phase === 'step' || phase === 'confirm')) {
       if (typeof event.preventDefault === 'function') event.preventDefault();
       this._press(this._back);
@@ -146,7 +157,7 @@ export default {
         break;
       case 'done':
         this._op += 1;
-        this.setData({ ...READY });
+        this._set({ ...READY });
         break;
       default:
         break; // capturing or reading: busy
@@ -170,7 +181,7 @@ export default {
 
   async readSticker() {
     const op = ++this._op;
-    this.setData({
+    this._set({
       phase: 'capturing', label: 'CAMERA', title: 'Hold the sticker in view',
       detail: 'Taking the photo…', hint: '', dots: [], sample: false,
     });
@@ -183,14 +194,31 @@ export default {
       return;
     }
 
+    let photo;
     try {
-      const photo = await camera.takePhoto({ quality: 'high', mode: 'telephoto', enableSystemPreview: true });
-      if (op !== this._op) return;
+      photo = await camera.takePhoto({ quality: 'high', mode: 'telephoto', enableSystemPreview: true });
       if (!photo || !photo.data || !photo.data.byteLength) throw new Error('empty photo');
+    } catch (error) {
+      if (op !== this._op) return;
+      const message = String((error && error.message) || error);
+      console.warn('[BrewCue] takePhoto failed:', message);
+      // A host without a working camera (the web preview) lands here: offer the labeled sample.
+      this._fail(
+        /permission|denied|not allowed/i.test(message) ? 'Camera permission needed' : 'No photo from the camera',
+        'Tap: try again · Down: sample sticker',
+        true,
+      );
+      return;
+    }
+    if (op !== this._op) return;
+    console.log('[BrewCue] photo', photo.mimeType, photo.data.byteLength, 'bytes');
 
-      this.setData({ phase: 'reading', label: 'READING', title: 'Reading the order…', detail: '', hint: '' });
+    try {
+      this._set({ phase: 'reading', label: 'READING', title: 'Reading the order…', detail: '', hint: '' });
+      const startedAt = Date.now();
       const result = await withTimeout(this._askModel(toDataUrl(photo.data, photo.mimeType)), MODEL_TIMEOUT_MS);
       if (op !== this._op) return;
+      console.log('[BrewCue] model answered in', Date.now() - startedAt, 'ms');
       if (!result.ok) {
         this._fail(result.reason, 'Tap or nod: try again, or say the order');
         return;
@@ -199,11 +227,14 @@ export default {
     } catch (error) {
       if (op !== this._op) return;
       const message = String((error && error.message) || error);
-      const reason = message === 'timeout' ? 'Reading took too long'
-        : /permission|denied|not allowed/i.test(message) ? 'Camera permission needed'
-        : 'Could not read the sticker';
-      this._fail(reason, 'Tap or nod: try again');
+      console.warn('[BrewCue] reading the order failed:', message);
+      this._fail(message === 'timeout' ? 'Reading took too long' : 'Could not read the sticker', 'Tap or nod: try again, or say the order');
     }
+  },
+
+  _useSample() {
+    this._op += 1;
+    this._confirm(normalizeOrder(SAMPLE_STICKER).order, 'SAMPLE', true);
   },
 
   async _askModel(imageUrl) {
@@ -231,7 +262,7 @@ export default {
     this._order = order;
     this._steps = buildSteps(order);
     this._summary = describeOrder(order);
-    this.setData({
+    this._set({
       phase: 'confirm',
       label,
       title: this._summary.title,
@@ -261,7 +292,7 @@ export default {
   _showStep(speak) {
     const step = this._steps[this._index];
     const last = this._index === this._steps.length - 1;
-    this.setData({
+    this._set({
       phase: 'step',
       label: `STEP ${this._index + 1}/${this._steps.length}`,
       title: step.title,
@@ -279,7 +310,7 @@ export default {
 
   _finish() {
     const time = minutesSeconds(Date.now() - this._startedAt);
-    this.setData({
+    this._set({
       phase: 'done',
       label: 'DONE',
       title: 'Done',
@@ -290,8 +321,16 @@ export default {
     this._say('Done');
   },
 
-  _fail(reason, hint) {
-    this.setData({ phase: 'error', label: 'TRY AGAIN', title: reason, detail: '', hint, dots: [], sample: false });
+  _set(patch) {
+    if (typeof patch.title === 'string') {
+      patch.titleCls = patch.title.length > LONG_TITLE_CHARS ? 'title title-long' : 'title';
+    }
+    this.setData(patch);
+  },
+
+  _fail(reason, hint, canUseSample = false) {
+    this._canUseSample = canUseSample;
+    this._set({ phase: 'error', label: 'TRY AGAIN', title: reason, detail: '', hint, dots: [], sample: false });
   },
 
   _say(text) {
@@ -308,35 +347,43 @@ export default {
 </script>
 
 <page class="page">
-  <view class="top">
-    <text class="brand">BREWCUE</text>
-    <text class="label">{{label}}</text>
+  <view class="screen">
+    <view class="top">
+      <text class="brand">BREWCUE</text>
+      <text class="label">{{label}}</text>
+    </view>
+
+    <view class="main">
+      <text class="{{titleCls}}">{{title}}</text>
+      <text class="detail" ink:if="{{detail}}">{{detail}}</text>
+    </view>
+
+    <view class="dots" ink:if="{{phase === 'step'}}">
+      <view class="{{item.cls}}" ink:for="{{dots}}" ink:key="key"></view>
+    </view>
+
+    <text class="sample" ink:if="{{sample}}">Sample sticker, not read from a cup</text>
+
+    <button class="hint" bindtap="onPrimaryTap" ink:if="{{hint}}">{{hint}}</button>
   </view>
-
-  <view class="main">
-    <text class="title">{{title}}</text>
-    <text class="detail" ink:if="{{detail}}">{{detail}}</text>
-  </view>
-
-  <view class="dots" ink:if="{{phase === 'step'}}">
-    <view class="{{item.cls}}" ink:for="{{dots}}" ink:key="key"></view>
-  </view>
-
-  <text class="sample" ink:if="{{sample}}">Sample sticker: no camera in this preview</text>
-
-  <button class="hint" bindtap="onPrimaryTap" ink:if="{{hint}}">{{hint}}</button>
 </page>
 
 <style>
 .page {
   width: 100%;
   height: 100%;
+  background-color: #000000;
+  color: #40ff5e;
+}
+
+/* Safe insets live on an inner view: the preview runtime ignored padding on the page root. */
+.screen {
+  width: 100%;
+  height: 100%;
   padding: 12px 16px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  background-color: #000000;
-  color: #40ff5e;
 }
 
 .top {
@@ -371,6 +418,11 @@ export default {
   font-weight: 600;
   line-height: 36px;
   color: #40ff5e;
+}
+
+.title-long {
+  font-size: 24px;
+  line-height: 30px;
 }
 
 .detail {

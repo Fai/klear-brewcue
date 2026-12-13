@@ -8,7 +8,7 @@ const titles = (order) => buildSteps(order).map((s) => s.title);
 test('demo order: large iced oat latte, extra shot, 2 vanilla', () => {
   const { ok, order } = normalizeOrder(SAMPLE_STICKER);
   assert.ok(ok);
-  assert.deepEqual(titles(order), ['2 pumps vanilla', '3 shots espresso', 'oat milk', 'Fill with ice']);
+  assert.deepEqual(titles(order), ['2 pumps vanilla', '3 shots espresso', 'Oat milk', 'Fill with ice']);
   assert.deepEqual(describeOrder(order), { title: 'Large iced latte', detail: 'oat milk · +1 shot · 2 vanilla' });
 });
 
@@ -28,6 +28,7 @@ test('every drink builds steps at every size and allowed temperature', () => {
         assert.ok(steps.length >= 2 && steps.length <= 7, `${id} has ${steps.length} steps`);
         for (const step of steps) {
           assert.ok(step.title && step.title.length <= 28, `title too long: ${step.title}`);
+          assert.match(step.title, /^[A-Z0-9]/, `title not capitalized: ${step.title}`);
           assert.ok(step.detail && step.detail.length <= 40, `detail too long: ${step.detail}`);
         }
       }
@@ -55,6 +56,13 @@ test('loose model output is cleaned and bounded', () => {
   assert.equal(order.milk, 'oat');
   assert.equal(order.extraShots, 4);
   assert.deepEqual(order.syrups, [{ flavor: 'vanilla', pumps: 2 }]);
+});
+
+test('syrups given as JSON text are still read', () => {
+  const { ok, order } = normalizeOrder({ drink: 'cappuccino', syrups: '[{"flavor":"Hazelnut","pumps":2}]' });
+  assert.ok(ok);
+  assert.deepEqual(order.syrups, [{ flavor: 'hazelnut', pumps: 2 }]);
+  assert.equal(normalizeOrder({ drink: 'latte', syrups: 'not json' }).order.syrups.length, 0);
 });
 
 test('unreadable, unknown and impossible orders give short reasons', () => {

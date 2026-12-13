@@ -152,7 +152,8 @@ export function buildSteps(order) {
     default:
       throw new Error(`No builder for ${drink.kind}`);
   }
-  return steps;
+  // Every step title starts with a capital letter on the display ("Oat milk", not "oat milk").
+  return steps.map((step) => ({ ...step, title: step.title.charAt(0).toUpperCase() + step.title.slice(1) }));
 }
 
 export function describeOrder(order) {

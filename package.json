@@ -4,6 +4,14 @@
   "type": "module",
   "description": "Hands-free recipe coach for baristas on Rokid Glasses (AIUI agent). The importable AIUI project is in agent/.",
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "check": "aix check agent",
+    "preview": "aix preview agent",
+    "pack": "aix pack agent -o brewcue.aix",
+    "screens": "python3 tools/screens/capture.py"
+  },
+  "devDependencies": {
+    "@yodaos-pkg/aix-cli": "0.13.0",
+    "@yodaos-pkg/ink": "0.21.1"
   }
 }
