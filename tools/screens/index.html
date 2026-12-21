@@ -11,7 +11,8 @@ const list = await (await fetch('/tools/screens/files.json')).json();
 const files = {};
 for (const path of list) files[path] = new Uint8Array(await (await fetch('/agent/' + path)).arrayBuffer());
 const canvas = document.getElementById('c');
-const view = await createInkView({ width: 480, height: 352, scaleFactor: 1, canvas });
+// ?scale=2 renders at twice the pixel density (sharper video frames); the page size stays 480 x 352.
+const view = await createInkView({ width: 480, height: 352, scaleFactor: Number(params.get('scale') || 1), canvas });
 view.bindDomEvents();
 const query = params.get('query');
 view.openBundle({ appId: 'brewcue', files, query: query ? JSON.parse(query) : null });

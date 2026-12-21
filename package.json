@@ -8,7 +8,8 @@
     "check": "aix check agent",
     "preview": "aix preview agent",
     "pack": "aix pack agent -o brewcue.aix",
-    "screens": "python3 tools/screens/capture.py"
+    "screens": "python3 tools/screens/capture.py",
+    "video": "python3 tools/video/demo.py"
   },
   "devDependencies": {
     "@yodaos-pkg/aix-cli": "0.13.0",
