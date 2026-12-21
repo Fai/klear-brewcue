@@ -1,41 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6B3E26"/>
-      <stop offset="1" stop-color="#2A160D"/>
-    </linearGradient>
-    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#EADFD3"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.55">
-      <stop offset="0" stop-color="#F2B66D" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#F2B66D" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <!-- Colours from the fai.in.th design tokens:
+       espresso #2a1d16 (ground), cotton #fffdf7 (cup), foam #d2c1ac (lid),
+       gold #f5b700 (brand: sticker and sparkle), roast #544438 (sticker text) -->
+  <rect width="1024" height="1024" fill="#2a1d16"/>
 
-  <!-- steam -->
-  <g fill="none" stroke="#F6E3CC" stroke-width="26" stroke-linecap="round" opacity="0.85">
-    <path d="M440 196 q-34 40 0 80 q34 40 0 80"/>
-    <path d="M584 196 q-34 40 0 80 q34 40 0 80"/>
-  </g>
+  <!-- gold sparkle above the cup, the same four-point star as the fai logo -->
+  <path fill="#f5b700" d="M512,112 C521,190 561,230 639,239 C561,248 521,288 512,366 C503,288 463,248 385,239 C463,230 503,190 512,112 Z"/>
 
   <!-- lid -->
-  <rect x="316" y="372" width="392" height="58" rx="24" fill="#F6E3CC"/>
-  <rect x="352" y="338" width="320" height="48" rx="20" fill="#E9D2B6"/>
+  <rect x="356" y="400" width="312" height="52" rx="22" fill="#d2c1ac"/>
+  <rect x="300" y="438" width="424" height="64" rx="32" fill="#d2c1ac"/>
 
-  <!-- cup body (tapered) -->
-  <path d="M338 430 L686 430 L646 846 Q644 870 620 870 L404 870 Q380 870 378 846 Z" fill="url(#cup)"/>
+  <!-- cup body, tapered with rounded base -->
+  <path fill="#fffdf7" d="M326 502 H698 L656 868 Q652 904 616 904 H408 Q372 904 368 868 Z"/>
 
   <!-- order sticker -->
-  <rect x="380" y="532" width="264" height="190" rx="22" fill="#F2A541"/>
-  <rect x="412" y="566" width="150" height="24" rx="12" fill="#2A160D"/>
-  <rect x="412" y="612" width="200" height="20" rx="10" fill="#2A160D" opacity="0.55"/>
-  <rect x="412" y="652" width="120" height="20" rx="10" fill="#2A160D" opacity="0.55"/>
-
-  <!-- cue badge: step check -->
-  <circle cx="682" cy="776" r="98" fill="#3DDC97" stroke="#2A160D" stroke-width="18"/>
-  <path d="M632 778 l34 34 l66 -70" fill="none" stroke="#14261C" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="384" y="596" width="256" height="196" rx="28" fill="#f5b700"/>
+  <rect x="420" y="634" width="140" height="28" rx="14" fill="#2a1d16"/>
+  <rect x="420" y="684" width="184" height="22" rx="11" fill="#544438"/>
+  <rect x="420" y="726" width="112" height="22" rx="11" fill="#544438"/>
 </svg>
