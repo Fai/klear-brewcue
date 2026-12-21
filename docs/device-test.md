@@ -73,5 +73,5 @@ If the camera fails on the device, "No photo from the camera" offers **Down: sam
 
 ## 7. Record for the video
 
-- [ ] Find how to capture what the glasses display (ask in the hackathon Discord if Studio or `aix` has no screen recording)
+- [ ] Record the display with scrcpy over the USB cable, or the Hi Rokid app's AR recording: see [record-the-glasses.md](record-the-glasses.md)
 - [ ] One full run of T1 from Ready to Done, filmed from the barista's side with the display capture next to it
