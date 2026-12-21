@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Colours from the fai.in.th design tokens:
+       espresso #2a1d16 (ground), cotton #fffdf7 (cup), foam #d2c1ac (lid),
+       gold #f5b700 (brand: sticker and sparkle), roast #544438 (sticker text) -->
+  <rect width="1024" height="1024" fill="#2a1d16"/>
+
+  <!-- gold sparkle above the cup, the same four-point star as the fai logo -->
+  <path fill="#f5b700" d="M512,112 C521,190 561,230 639,239 C561,248 521,288 512,366 C503,288 463,248 385,239 C463,230 503,190 512,112 Z"/>
+
+  <!-- lid -->
+  <rect x="356" y="400" width="312" height="52" rx="22" fill="#d2c1ac"/>
+  <rect x="300" y="438" width="424" height="64" rx="32" fill="#d2c1ac"/>
+
+  <!-- cup body, tapered with rounded base -->
+  <path fill="#fffdf7" d="M326 502 H698 L656 868 Q652 904 616 904 H408 Q372 904 368 868 Z"/>
+
+  <!-- order sticker -->
+  <rect x="384" y="596" width="256" height="196" rx="28" fill="#f5b700"/>
+  <rect x="420" y="634" width="140" height="28" rx="14" fill="#2a1d16"/>
+  <rect x="420" y="684" width="184" height="22" rx="11" fill="#544438"/>
+  <rect x="420" y="726" width="112" height="22" rx="11" fill="#544438"/>
+</svg>

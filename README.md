@@ -51,7 +51,8 @@ The web runtime has the page renderer, layout and key input but no camera, model
 With a development cable (Node.js 20+, ADB):
 
 ```bash
-npx aix device                  # also shows the glasses' runtime version
+npx aix device                  # shows Developer Mode, the runtime version and installed agents
+npx aix device set-dev          # debug agents only run with Developer Mode on
 npx aix install ./agent
 npx aix launch-page ./agent pages/index/index
 ```
@@ -79,8 +80,12 @@ Without a cable: Studio **Device Debug → Package and Save**, then in the Hi Ro
 
 | Check | Result |
 |---|---|
-| Recipe, order and test-sticker unit tests (`npm test`) | PASS, 10 tests |
+| Recipe, order and test-sticker unit tests (`npm test`) | PASS, 11 tests |
 | Official static checks (`npm run check`, AIX CLI 0.13.0) | PASS, 0 diagnostics |
 | Every state rendered in the Ink web runtime 0.21.1 (`npm run screens`) | PASS: sticker (via sample), spoken order, long drink name, off-menu order |
 | AIUI Studio simulator | Not run yet |
-| On the glasses: camera, model, temple/nod input, speech | Not run yet; see [docs/device-test.md](docs/device-test.md) |
+| On the glasses: install over USB with Developer Mode on | PASS |
+| On the glasses: "Hi Rokid, open BrewCue" by voice | PASS |
+| On the glasses: spoken order ("large iced latte, oat milk, plus one shot") | PASS: confirm screen showed exactly those details, nothing added |
+| On the glasses: camera reading a printed sticker | First try returned no photo; camera fallbacks added, retest pending |
+| On the glasses: temple/nod input, speech | Not run yet; see [docs/device-test.md](docs/device-test.md) |

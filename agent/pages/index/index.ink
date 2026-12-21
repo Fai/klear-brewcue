@@ -35,6 +35,14 @@ import { ORDER_PROMPT, SAMPLE_STICKER, normalizeOrder, parseModelText, toDataUrl
 
 const VOICE = 'English_radiant_girl';
 const MODEL_TIMEOUT_MS = 20000;
+// Camera settings to try in order; the first that returns a photo wins.
+const PHOTO_ATTEMPTS = [
+  { quality: 'high', mode: 'telephoto', enableSystemPreview: true },
+  { quality: 'high', mode: 'default', enableSystemPreview: true },
+  { quality: 'high', mode: 'default', enableSystemPreview: false },
+];
+// Size in bytes of a photo payload (Uint8Array, ArrayBuffer or another typed view).
+const photoBytes = (data) => (data && data.byteLength) || 0;
 // One temple touch may arrive as both Enter and GlobalHook; treat presses this close together as one.
 // Tune on the device after recording the real event sequence.
 const DUPLICATE_PRESS_MS = 300;
@@ -194,24 +202,35 @@ export default {
       return;
     }
 
-    let photo;
-    try {
-      photo = await camera.takePhoto({ quality: 'high', mode: 'telephoto', enableSystemPreview: true });
-      if (!photo || !photo.data || !photo.data.byteLength) throw new Error('empty photo');
-    } catch (error) {
-      if (op !== this._op) return;
-      const message = String((error && error.message) || error);
-      console.warn('[BrewCue] takePhoto failed:', message);
+    // Try the zoomed photo first, then fall back to plainer settings: not every
+    // device supports every mode or the system preview.
+    let photo = null;
+    let message = '';
+    for (const options of PHOTO_ATTEMPTS) {
+      try {
+        const result = await camera.takePhoto(options);
+        if (!result || !result.data || !photoBytes(result.data)) throw new Error('empty photo');
+        photo = result;
+        break;
+      } catch (error) {
+        message = String((error && error.message) || error);
+        console.warn('[BrewCue] takePhoto failed with', JSON.stringify(options), ':', message);
+        if (op !== this._op) return;
+      }
+    }
+    if (op !== this._op) return;
+    if (!photo) {
       // A host without a working camera (the web preview) lands here: offer the labeled sample.
       this._fail(
         /permission|denied|not allowed/i.test(message) ? 'Camera permission needed' : 'No photo from the camera',
         'Tap: try again · Down: sample sticker',
         true,
+        message,
       );
       return;
     }
     if (op !== this._op) return;
-    console.log('[BrewCue] photo', photo.mimeType, photo.data.byteLength, 'bytes');
+    console.log('[BrewCue] photo', photo.mimeType, photoBytes(photo.data), 'bytes');
 
     try {
       this._set({ phase: 'reading', label: 'READING', title: 'Reading the order…', detail: '', hint: '' });
@@ -329,9 +348,11 @@ export default {
     this.setData(patch);
   },
 
-  _fail(reason, hint, canUseSample = false) {
+  _fail(reason, hint, canUseSample = false, cause = '') {
     this._canUseSample = canUseSample;
-    this._set({ phase: 'error', label: 'TRY AGAIN', title: reason, detail: '', hint, dots: [], sample: false });
+    // The cause (the device's own error text) is shown small so a test on the glasses needs no log.
+    const detail = cause ? cause.slice(0, 80) : '';
+    this._set({ phase: 'error', label: 'TRY AGAIN', title: reason, detail, hint, dots: [], sample: false });
   },
 
   _say(text) {

@@ -81,6 +81,12 @@ test('photo bytes become a Data URL with the real MIME type', () => {
   assert.equal(Buffer.from(url.split(',')[1], 'base64').length, 200000);
 });
 
+test('a photo given as a slice of a larger buffer encodes only its own bytes', () => {
+  const backing = new Uint8Array([0, 0, 72, 105, 0]);
+  const slice = new DataView(backing.buffer, 2, 2);
+  assert.equal(toDataUrl(slice, 'image/jpeg'), 'data:image/jpeg;base64,SGk=');
+});
+
 test('every test sticker is on the menu except T10', async () => {
   const { readFile } = await import('node:fs/promises');
   const stickers = JSON.parse(await readFile(new URL('./fixtures/test-stickers.json', import.meta.url), 'utf8'));

@@ -90,7 +90,9 @@ export function parseModelText(text) {
 // Encoded photo bytes → Data URL for the model's image_url input.
 // Converts in 32 KB chunks so String.fromCharCode never gets too many arguments.
 export function toDataUrl(bytes, mimeType) {
-  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const view = bytes instanceof Uint8Array ? bytes
+    : ArrayBuffer.isView(bytes) ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : new Uint8Array(bytes);
   let binary = '';
   for (let offset = 0; offset < view.length; offset += 0x8000) {
     binary += String.fromCharCode(...view.subarray(offset, offset + 0x8000));
