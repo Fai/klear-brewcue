@@ -21,7 +21,9 @@ klear-brewcue/
 │   └── pages/index/index.ink   states, input, layout
 ├── test/brewcue.test.mjs    Node tests for the recipe and order logic
 ├── tools/screens/           screenshot every state in the Ink web runtime
-├── docs/                    device test plan, test stickers, captured screens
+├── tools/video/             captioned demo video from the Ink web runtime
+├── tools/stickers/          generates the test stickers and their expected readings
+├── docs/                    device test plan, recording guide, test stickers, captured screens
 └── package.json
 ```
 
@@ -35,10 +37,25 @@ npm test             # recipe and order logic
 npm run check        # official static checks: app.json, pages, JS syntax, permissions, page schema
 npm run preview      # local preview server at 480 × 352 with Enter / Up / Down / Back buttons
 npm run screens      # PNG of every state into docs/screens (needs `pip install playwright` and Chrome)
-python3 tools/stickers/make_stickers.py   # docs/test-stickers.pdf + expected readings (needs reportlab)
+npm run video        # captioned demo video into build/demo (Playwright, Pillow, ffmpeg)
+python3 tools/stickers/make_stickers.py   # test stickers as PDF and PNG + expected readings (needs reportlab and Pillow)
 ```
 
 The web runtime has the page renderer, layout and key input but no camera, model or speech, so the sticker flow there goes "No photo from the camera" → **Down** → labeled sample sticker. Everything after the sticker is read (confirm, steps, back, done, next order) behaves as on the glasses.
+
+## Test stickers
+
+Ten cup order stickers with known contents, for testing the camera and filming the demo. T1 is the demo drink and matches the sample sticker; T10 is an off-menu drink that BrewCue should reject.
+
+![The ten test stickers](docs/stickers/all-stickers.png)
+
+- Print [docs/test-stickers.pdf](docs/test-stickers.pdf) at 100% on A4, cut along the dashed lines and stick them on cups (85 × 50 mm each).
+- No printer: open one of [docs/stickers/](docs/stickers/) (`T1.png` … `T10.png`) full-screen on a phone or tablet at full brightness. Paper reads better, because a screen can reflect light into the camera.
+- What each sticker should read as: the table in [docs/device-test.md](docs/device-test.md#3-camera-and-model-with-the-stickers), and [test/fixtures/test-stickers.json](test/fixtures/test-stickers.json), which `npm test` checks against the menu.
+
+## Record a demo
+
+[docs/record-the-glasses.md](docs/record-the-glasses.md) explains how to record the glasses display: scrcpy over the USB cable, the Hi Rokid app's AR recording, or the phone through the lens.
 
 ## Try it in AIUI Studio
 

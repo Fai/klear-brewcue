@@ -1,6 +1,6 @@
 # Rokid Glasses Hackathon — Final Submission (draft answers)
 
-Copy each answer into the form. Fill the [brackets] yourself. Check the "What works today" answer against what you actually tested before you submit.
+Copy each answer into the form. Fill the [brackets] yourself. Where a line starts with **If**, keep only the version that matches what you actually tested.
 
 ---
 
@@ -53,9 +53,11 @@ Tested on Rokid Glasses (AIUI runtime v0.20.1):
 - Installing the agent from a laptop over USB with AIUI Developer Mode on: works.
 - Opening BrewCue by voice ("Hi Rokid, open BrewCue"): works.
 - Spoken order: "large iced latte, oat milk, plus one shot" opened the confirm screen with exactly those details and nothing added: works.
-- [UPDATE BEFORE SUBMITTING: camera reading of a printed sticker on the glasses — works / not yet working. On the first try the camera returned no photo; a fallback fix was added and is being retested.]
-- [UPDATE: temple tap / nod / shake through the steps, and speech — tested / not yet tested.]
-Tested without the glasses: unit tests (11 passing), official aix check (0 diagnostics), every screen rendered in the Ink web runtime.
+- Camera reading a printed sticker: not working yet on the glasses. On the first try the camera returned no photo; a fallback to plainer camera settings was added and has not been retested.
+  **If the retest works**, write instead: "Camera reading a printed sticker: works ([n] of the 10 test stickers read correctly, about [n] s per reading)."
+- Temple tap, nod and head shake through the steps, and speech: not yet tested on the glasses. The same key events were tested in Rokid's Ink web runtime.
+  **If you tested them**, write: "Temple tap, nod and shake through the steps, and each step read aloud: works."
+Tested without the glasses: unit tests (11 passing), official aix check (0 diagnostics), every screen rendered in the Ink web runtime, and a continuous captioned recording of the full flow in that runtime.
 Limitations: if the camera cannot take a photo, the app offers a clearly labeled sample sticker ("Sample sticker, not read from a cup") so the rest of the flow can still be shown; it is never presented as a real reading. Voice opening of a debug build requires Developer Mode on the glasses. The menu is a fixed demo menu of 10 drinks; a real shop would edit `agent/lib/recipes.js`. Reading accuracy depends on distance, angle and lighting.
 
 **What additional dependencies does your project have?**
@@ -65,7 +67,10 @@ Rokid Glasses with the Hi Rokid phone app and an internet connection (the built-
 
 ## Presentation materials
 
-**Real-device demo video link (1–3 minutes):** [link — set sharing to "Anyone with the link"]
+**Real-device demo video link (1–3 minutes):** [link]
+- **If you recorded on the glasses** (see docs/record-the-glasses.md): the link to that video.
+- **If not:** upload `brewcue-web-runtime-demo.mp4` (1:20) and paste its link. It is recorded in Rokid's Ink web runtime, not on the glasses, and every frame says so. Then choose "Downloadable test build" below, so judges can run BrewCue on their own glasses.
+Upload to YouTube as Unlisted, or to Google Drive with sharing set to "Anyone with the link". Open the link in a private browser window to check it plays.
 
 **Presentation deck link:** [link]
 
@@ -75,13 +80,12 @@ Rokid Glasses with the Hi Rokid phone app and an internet connection (the built-
 
 ## Testing and verification
 
-**How can judges verify your project?** (choose)
-- Recorded real-device demo with supporting documentation.
-- Downloadable test build — only if you share the .aix package or make the repository public.
+**How can judges verify your project?** (choose one)
+- **If your demo video was filmed on the glasses:** "Recorded real-device demo with supporting documentation."
+- **If you use the web-runtime video:** "Downloadable test build." This needs the repository to be public.
 
 **Test build or access link**
-[Option A: AIX package downloaded from AIUI Studio → Device Debug → Download AIX Package, uploaded to Google Drive with "Anyone with the link" — submitted version 1.0.1.]
-[Option B: N/A — the demo video shows the full workflow on the glasses; the source and test instructions are in the repository.]
+https://github.com/Fai/klear-brewcue (the `agent` folder installs on the glasses with the steps below, or imports into AIUI Studio: GitHub import, branch `main`, project directory `agent`).
 
 **Setup and testing instructions**
 Setup (with a USB cable):
@@ -92,15 +96,16 @@ Without a cable: import the `agent` folder into AIUI Studio, Device Debug → Pa
 
 Test the core workflow:
 1. Voice: say "Hi Rokid, open BrewCue, large iced oat latte with an extra shot". Expected: confirm screen labeled SPOKEN ORDER, "Large iced latte · oat milk · +1 shot".
-2. Sticker: print docs/test-stickers.pdf at 100%, open BrewCue without an order, look at sticker T3 from 20–30 cm and tap the temple. Expected: confirm screen labeled ORDER, "Small flat white · decaf".
+2. Sticker: print docs/test-stickers.pdf at 100% (or show docs/stickers/T3.png full-screen on a phone), open BrewCue without an order, look at sticker T3 from 20–30 cm and tap the temple. Expected: confirm screen labeled ORDER, "Small flat white · decaf".
 3. Tap or nod to start; each tap shows the next step and reads it aloud; Up goes back; a head shake repeats the step; the last tap shows Done with the total time.
 4. Sticker T10 (espresso tonic) should be rejected: "Unknown drink: espresso tonic".
 Known limitations: see "What works today". If the camera returns no photo, press Down for the labeled sample sticker to see the rest of the flow.
-[If only the video is available: add timestamps, e.g. 0:00 open by voice · 0:15 spoken order · 0:30 sticker read · 0:50 steps · 1:40 done.]
+**If you use the web-runtime video**, add its chapters: 0:00 title · 0:04 spoken order: confirm, steps, back, done · 0:35 sticker route with the labeled sample (the web runtime has no camera) · 1:06 off-menu order rejected · 1:12 what was tested on the glasses.
 
 **Source code or supporting materials**
-[https://github.com/Fai/klear-brewcue — note: the repository is PRIVATE today, so judges cannot open it. Make it public, add the judges, or leave this blank.]
-The README explains the architecture; docs/device-test.md is the device test plan; docs/test-stickers.pdf has the printable test stickers.
+https://github.com/Fai/klear-brewcue
+The README explains the architecture and how to run it; docs/device-test.md is the device test plan; docs/test-stickers.pdf and docs/stickers/ have the test stickers; docs/record-the-glasses.md explains how the display was recorded; tools/video/ rebuilds the web-runtime video.
+(The repository must be public before you submit: GitHub → Settings → General → Danger Zone → Change visibility → Public.)
 
 ---
 
