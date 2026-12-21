@@ -51,7 +51,8 @@ The web runtime has the page renderer, layout and key input but no camera, model
 With a development cable (Node.js 20+, ADB):
 
 ```bash
-npx aix device                  # also shows the glasses' runtime version
+npx aix device                  # shows Developer Mode, the runtime version and installed agents
+npx aix device set-dev          # debug agents only run with Developer Mode on
 npx aix install ./agent
 npx aix launch-page ./agent pages/index/index
 ```

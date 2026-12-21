@@ -7,14 +7,16 @@ You need: the glasses, a USB development cable (or the Hi Rokid app for the wire
 ## 1. Install and open
 
 ```bash
-npx aix device                       # note the runtime version and serial
+npx aix device                       # note Developer Mode, the runtime version and serial
+npx aix device set-dev               # if Developer Mode says "disabled": debug agents only run in Developer Mode
 npx aix install ./agent
 npx aix launch-page ./agent pages/index/index
 ```
 
 - [ ] `aix device` runtime version: ______ (BrewCue targets AIUI 0.19 features)
+- [ ] `aix device` shows Developer Mode **enabled** and BrewCue in the installed agents list
 - [ ] The Ready screen appears on the glasses, not only "launched" in the terminal
-- [ ] "Hi Rokid, open BrewCue" opens the same screen
+- [ ] "Hi Rokid, open BrewCue" opens the same screen (voice opening depends on the cloud indexing the agent, which `aix install` says it does not verify; if voice fails but `launch-page` works, the agent is installed and only the voice lookup is missing)
 
 Keep a device log open while testing (`adb logcat`) and look for the `[BrewCue]` lines. If page console output doesn't appear there, ask in the hackathon Discord where AIUI page logs go on the glasses.
 
